@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Result Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <svg class="ico brand-ico"><use href="#i-cap"/></svg>
+        <div><strong>ResultHub</strong><span>Student Result Management</span></div>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="dashboard"><svg class="ico"><use href="#i-grid"/></svg><span>Dashboard</span></button>
+        <button class="nav-btn" data-view="entry"><svg class="ico"><use href="#i-edit"/></svg><span>Enter Marks</span></button>
+        <button class="nav-btn" data-view="result"><svg class="ico"><use href="#i-doc"/></svg><span>Result Sheet</span></button>
+        <button class="nav-btn" data-view="records"><svg class="ico"><use href="#i-db"/></svg><span>Saved Records</span></button>
+      </nav>
+      <p class="side-note">Data is stored locally in this browser using Local Storage.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSub">Overview of saved results and the grading scheme</p>
+        </div>
+        <button class="btn primary" id="quickNew">+ New Result</button>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="stats" id="stats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Grade Distribution</h2>
+            <div id="gradeChart" class="chart"></div>
+          </div>
+          <div class="card">
+            <h2>Grading Criteria</h2>
+            <table class="table compact" id="gradeTable">
+              <thead><tr><th>Percentage</th><th>Grade</th><th>Remark</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <p class="hint">A student passes only if every subject score is at least 40% of its maximum marks and the overall percentage is at least 40%.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENTRY -->
+      <section class="view" id="view-entry">
+        <form id="resultForm" novalidate>
+          <div id="formAlert" class="alert" role="alert" hidden></div>
+
+          <div class="card">
+            <h2>Student Information</h2>
+            <div class="form-grid">
+              <div class="field"><label for="name">Student Name</label><input id="name" type="text" placeholder="e.g. Ananya Sen" autocomplete="off"><small class="err"></small></div>
+              <div class="field"><label for="roll">Roll Number</label><input id="roll" type="text" placeholder="e.g. IT2024015" autocomplete="off"><small class="err"></small></div>
+              <div class="field"><label for="reg">Registration Number</label><input id="reg" type="text" placeholder="e.g. 241230010015" autocomplete="off"><small class="err"></small></div>
+              <div class="field"><label for="dept">Department</label>
+                <select id="dept">
+                  <option value="">Select department</option>
+                  <option>Information Technology</option>
+                  <option>Computer Science and Engineering</option>
+                  <option>Electronics and Communication Engineering</option>
+                  <option>Electrical Engineering</option>
+                  <option>Mechanical Engineering</option>
+                  <option>Civil Engineering</option>
+                </select><small class="err"></small></div>
+              <div class="field"><label for="sem">Semester</label>
+                <select id="sem"><option value="">Select semester</option></select><small class="err"></small></div>
+              <div class="field"><label for="year">Academic Year</label><input id="year" type="text" placeholder="e.g. 2025-26" autocomplete="off"><small class="err"></small></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Subject-wise Marks</h2>
+              <div class="btn-row">
+                <button type="button" class="btn ghost" id="sampleBtn">Load Sample Data</button>
+                <button type="button" class="btn outline" id="addSubject">+ Add Subject</button>
+              </div>
+            </div>
+            <div class="sub-head"><span>#</span><span>Subject Name</span><span>Maximum</span><span>Marks Obtained</span><span></span></div>
+            <div id="subjectRows"></div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary">Generate Result</button>
+            <button type="reset" class="btn danger-outline" id="resetBtn">Reset Form</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RESULT -->
+      <section class="view" id="view-result">
+        <div id="resultEmpty" class="card empty">
+          <h2>No result generated yet</h2>
+          <p>Enter student details and marks, then choose “Generate Result” to see the result sheet here.</p>
+          <button class="btn primary" data-goto="entry">Go to Enter Marks</button>
+        </div>
+        <div id="resultWrap" hidden>
+          <div class="actions top no-print">
+            <button class="btn primary" id="saveBtn">Save Result</button>
+            <button class="btn outline" id="printBtn">Print Result</button>
+          </div>
+          <article class="sheet" id="resultCard"></article>
+        </div>
+      </section>
+
+      <!-- RECORDS -->
+      <section class="view" id="view-records">
+        <div class="card">
+          <div class="card-head">
+            <h2>Saved Records</h2>
+            <div class="btn-row">
+              <input id="search" type="search" class="search" placeholder="Search records…">
+              <button class="btn danger-outline" id="clearAll">Clear All</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="recordsTable">
+              <thead><tr><th>Roll No.</th><th>Name</th><th>Department</th><th>Sem</th><th>Percentage</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="recordsEmpty" class="hint" hidden>No saved records found.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
